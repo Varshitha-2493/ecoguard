@@ -29,7 +29,6 @@ health_goals = st.sidebar.multiselect(
 st.sidebar.markdown("---")
 USE_LIVE = st.sidebar.toggle("🔴 Live AI Analysis", value=False)
 st.sidebar.markdown("---")
-
 st.sidebar.markdown("### 🤖 How the Agents Work")
 st.sidebar.markdown("""
 **Agent A** → Scans ingredients from Open Food Facts database
@@ -126,6 +125,22 @@ if analyze_btn and grocery_input:
                 st.error(f"⚠️ {item}")
             st.info(f"📋 {agent_a.get('summary', '')}")
 
+            # ── NEW: Nutrition Table ──────────────────────────
+            nutrition = agent_a.get("nutrition", {})
+            if nutrition:
+                st.markdown("---")
+                st.markdown("### 🥗 Nutritional Information (per 100g)")
+                col1, col2, col3, col4 = st.columns(4)
+                col1.metric("🥩 Protein", f"{nutrition.get('protein_g', 'N/A')}g")
+                col2.metric("🍞 Carbs", f"{nutrition.get('carbs_g', 'N/A')}g")
+                col3.metric("🧈 Fat", f"{nutrition.get('fat_g', 'N/A')}g")
+                col4.metric("🔥 Calories", f"{nutrition.get('calories_kcal', 'N/A')} kcal")
+
+                col5, col6, col7 = st.columns(3)
+                col5.metric("🧂 Sodium", f"{nutrition.get('sodium_g', 'N/A')}g")
+                col6.metric("🍬 Sugar", f"{nutrition.get('sugar_g', 'N/A')}g")
+                col7.metric("🌾 Fiber", f"{nutrition.get('fiber_g', 'N/A')}g")
+
         with tab2:
             eco = agent_b.get("eco_score", 50)
             icon = "🟢" if eco > 70 else "🟡" if eco > 45 else "🔴"
@@ -174,9 +189,9 @@ if analyze_btn and grocery_input:
 
         st.markdown("---")
 
-    # Summary
-    st.subheader("📊 Session Summary")
-    s1, s2, s3 = st.columns(3)
-    s1.metric("Products Analyzed", len(products))
-    s2.metric("Health Goals Applied", len(health_goals))
-    s3.metric("AI Agents Used", 4)
+        # Summary
+        st.subheader("📊 Session Summary")
+        s1, s2, s3 = st.columns(3)
+        s1.metric("Products Analyzed", len(products))
+        s2.metric("Health Goals Applied", len(health_goals))
+        s3.metric("AI Agents Used", 4)
